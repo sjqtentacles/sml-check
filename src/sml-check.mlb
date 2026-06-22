@@ -1,0 +1,7 @@
+(* sml-check: public library basis. Re-exports the Check structure (and the
+   vendored Prng / Test it builds on). Downstream consumers can include this
+   file directly. *)
+
+$(SML_LIB)/basis/basis.mlb
+
+sources.mlb

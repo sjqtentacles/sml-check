@@ -1,0 +1,28 @@
+sml-check :: worked example
+===========================
+
+------------------------------------------------------------
+1. A FALSE property -- shrunk to a minimal counterexample
+  claim: every element of an int list is <= 5
+
+*** Failed! Falsifiable (after 2 tests and 7 shrinks):
+  counterexample: [6]
+  seed: 853C49E6748FEA9B
+
+------------------------------------------------------------
+2. A property that holds
+  claim: rev (rev xs) = xs
+
++++ OK, passed 100 tests.
+
+------------------------------------------------------------
+3. Coverage statistics (classify)
+  claim: 0 <= n <= 100 over choose (0, 100)
+
++++ OK, passed 100 tests.
+  56% upper half
+  50% even
+  50% odd
+  44% lower half
+
+------------------------------------------------------------

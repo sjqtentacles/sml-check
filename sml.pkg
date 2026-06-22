@@ -1,0 +1,6 @@
+package github.com/sjqtentacles/sml-check
+
+require {
+  github.com/sjqtentacles/sml-prng
+  github.com/sjqtentacles/sml-test
+}

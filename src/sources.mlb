@@ -1,0 +1,20 @@
+(* Source files for sml-check, in dependency order.
+
+   Vendors sml-prng (the shared SplitMix64/xoshiro256**/pcg32 RNGs) and
+   sml-test (the Test framework whose suites sml-check properties bridge
+   into). The vendored trees under lib/ are byte-identical copies of their
+   upstream origin/main. *)
+
+$(SML_LIB)/basis/basis.mlb
+
+(* sml-prng: shared deterministic RNGs (Prng.SplitMix64 et al). *)
+../lib/github.com/sjqtentacles/sml-prng/prng.sig
+../lib/github.com/sjqtentacles/sml-prng/prng.sml
+
+(* sml-test: the Test framework (Test.test / Test.TestFailure bridge). *)
+../lib/github.com/sjqtentacles/sml-test/test.sig
+../lib/github.com/sjqtentacles/sml-test/test.sml
+
+(* sml-check itself. *)
+check.sig
+check.sml
