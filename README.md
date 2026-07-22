@@ -1,5 +1,7 @@
 # sml-check
 
+[![CI](https://github.com/sjqtentacles/sml-check/actions/workflows/ci.yml/badge.svg)](https://github.com/sjqtentacles/sml-check/actions/workflows/ci.yml)
+
 Pure **property-based testing** for Standard ML, with **integrated rose-tree
 shrinking** -- the [Hedgehog](https://hedgehog.qa/) model rather than the
 classic QuickCheck one. A generator is a pure function of an explicit seed, so
