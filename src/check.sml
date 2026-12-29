@@ -99,28 +99,33 @@ struct
 
   fun noShrink g = (fn size => fn st => Rose (root (g size st), fn () => []))
 
-  (* Each try runs on a fresh state seeded from the next output word (as
-     `check` does per case); stepping the state itself would hand most of the
-     rejected value's draws to the next try. The size grows by one every ten
-     tries, so a predicate that no small value satisfies can still be met. *)
+  (* The first try uses the given state, so `filter` does not change a value
+     that passes. Each retry runs on a fresh state seeded from the next output
+     word (as `check` does per case); stepping the state itself would hand most
+     of the rejected value's draws to the next try. The size grows by one every
+     ten tries, so a predicate that no small value satisfies can still be met. *)
   val maxFilterTries = 1000
 
   fun filter p g =
     (fn size => fn st =>
        let
-         fun loop (k, st) =
+         (* st: the state for this try; src: where the next retry's seed comes
+            from *)
+         fun loop (k, st, src) =
            if k >= maxFilterTries then
              raise GenFailure
                ("filter: no value satisfied the predicate in "
                 ^ Int.toString maxFilterTries ^ " tries")
            else
              let
-               val (w, st') = R.next st
-               val t = g (size + k div 10) (R.seed w)
+               val t = g (size + k div 10) st
              in
-               if p (root t) then filterRose p t else loop (k + 1, st')
+               if p (root t) then filterRose p t
+               else
+                 let val (w, src') = R.next src
+                 in loop (k + 1, R.seed w, src') end
              end
-       in loop (0, st) end)
+       in loop (0, st, st) end)
 
   fun suchThat g p = filter p g
 

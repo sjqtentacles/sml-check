@@ -230,6 +230,11 @@ struct
       val () = check "retries do not reuse the rejected draws"
                  (not (chained (List.rev (!tried))))
 
+      val () = check "a value that passes at once is not changed by filter"
+                 (List.all
+                    (fn w => C.root (#1 (C.generate (C.filter (fn _ => true) c3) 100 w))
+                             = C.root (#1 (C.generate c3 100 w))) ws)
+
       (* ---- label / numTests accounting ------------------------------ *)
       val () = section "label and test counts"
       val rTwice =

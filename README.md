@@ -52,7 +52,7 @@ src/
 lib/github.com/sjqtentacles/
   sml-prng/       vendored, byte-identical to upstream (shared RNG)
   sml-test/       vendored, byte-identical to upstream (Test bridge)
-test/             the library's own test suite (49 checks)
+test/             the library's own test suite (50 checks)
 examples/         the worked example run by `make example`
 ```
 
@@ -70,7 +70,7 @@ make example     # build + run the worked example (writes examples/output.txt)
 make clean
 ```
 
-Both compilers print `49 passed, 0 failed`, byte-identically.
+Both compilers print `50 passed, 0 failed`, byte-identically.
 
 ## Generators (`Check`)
 
