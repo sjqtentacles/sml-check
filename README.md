@@ -52,7 +52,7 @@ src/
 lib/github.com/sjqtentacles/
   sml-prng/       vendored, byte-identical to upstream (shared RNG)
   sml-test/       vendored, byte-identical to upstream (Test bridge)
-test/             the library's own test suite (33 checks)
+test/             the library's own test suite (49 checks)
 examples/         the worked example run by `make example`
 ```
 
@@ -70,7 +70,7 @@ make example     # build + run the worked example (writes examples/output.txt)
 make clean
 ```
 
-Both compilers print `33 passed, 0 failed`, byte-identically.
+Both compilers print `49 passed, 0 failed`, byte-identically.
 
 ## Generators (`Check`)
 
@@ -87,6 +87,10 @@ Each primitive carries integrated shrinking (ints/chars shrink toward a target,
 lists shrink by dropping elements then shrinking them, `option` shrinks
 `SOME x` toward `NONE`), and `map`/`bind`/`filter`/`tuple*` propagate it.
 
+`filter`/`suchThat` retry a rejected value up to 1000 times with a slowly
+growing size, then raise `GenFailure`, which `check` reports as a `Failed`
+result.
+
 ## Properties
 
 ```sml
@@ -101,7 +105,7 @@ val toTest     : string -> property -> Test.test
 ```
 
 `forAll` shrinks via the generator's **integrated** tree; `forAllShrink` lets
-you override it with an explicit shrinker. Inside `forAllP`, `classify cond
+you override it with an explicit shrinker (at most 10000 shrink steps). Inside `forAllP`, `classify cond
 "tag"`, `label "tag"`, and `collect (render x)` accumulate coverage statistics
 that `report` prints.
 
