@@ -172,6 +172,83 @@ struct
       val () = check "same seed gives same counterexample" (ceOf d1 = ceOf d2)
       val () = checkString "fixed seed minimal counterexample" ("5", ceOf d1)
 
+      (* ---- shrinkers that never stop -------------------------------- *)
+      val () = section "forAllShrink: shrinking is bounded"
+      val rLoop =
+        qc (C.forAllShrink (C.choose (~10, ~1)) (fn n => [n div 2])
+              Int.toString (fn n => n >= 0))
+      val () = checkString "shrinker stuck at ~1 still reports ~1" ("~1", ceOf rLoop)
+      val () = checkInt "and stops at the step limit" (10000, shrinksOf rLoop)
+      val rLong =
+        qc (C.forAllShrink (C.choose (5000, 6000)) (fn n => [n - 1])
+              Int.toString (fn n => n < 5))
+      val () = checkString "a long finite chain still reaches 5" ("5", ceOf rLong)
+
+      (* ---- filter: growing size, exhaustion ------------------------- *)
+      val () = section "filter: growth and exhaustion"
+      val c = C.choose (0, 100)
+      val rGrow =
+        qc (C.forAll (C.filter (fn xs => length xs >= 3) (C.listOf c))
+              (fn _ => "") (fn xs => length xs >= 3))
+      val () = check "a filter no small size satisfies passes" (isPassed rGrow)
+      val () = checkInt "over all cases" (C.defaultNumTests, testsOf rGrow)
+      val never = C.filter (fn _ => false) c
+      val rNever = qc (C.forAll never Int.toString (fn _ => true))
+      val () = checkString "an unsatisfiable filter is a Failed result"
+                 ("<generator failed: filter: no value satisfied the \
+                  \predicate in 1000 tries>", ceOf rNever)
+      val () = checkInt "reported on the first test" (1, testsOf rNever)
+      val () = check "sampleN raises GenFailure"
+                 ((ignore (C.sampleN 1 s0 never); false)
+                  handle C.GenFailure _ => true)
+      (* 0 is the first shrink offered, and no value can be generated from it:
+         that candidate is dropped and shrinking goes on *)
+      val rDep =
+        qc (C.forAll
+              (C.bind (C.choose (0, 1000)) (fn n =>
+                 C.filter (fn m => m > 0) (C.pure n)))
+              Int.toString (fn n => n < 5))
+      val () = checkString "shrinking skips a value the filter rules out"
+                 ("5", ceOf rDep)
+
+      (* ---- independent draws ---------------------------------------- *)
+      val () = section "sampleN / filter: independent draws"
+      val c3 = C.tuple3 (c, c, c)
+      (* sample i is the generator run at the i-th output word of the seed *)
+      val (ws, _) = Prng.SplitMix64.words 5 (Prng.SplitMix64.seed s0)
+      val () = check "sampleN reseeds every sample"
+                 (C.sampleN 5 s0 c3
+                  = List.map (fn w => C.root (#1 (C.generate c3 100 w))) ws)
+      fun chained ((_, b, _) :: (rest as (a, _, _) :: _)) = a = b andalso chained rest
+        | chained _ = true
+      val () = check "a tuple does not start with the previous middle value"
+                 (not (chained (C.sampleN 3 s0 c3)))
+      val tried = ref [] : (int * int * int) list ref
+      val _ = (C.sampleN 1 s0
+                 (C.filter (fn t => (tried := t :: !tried; length (!tried) >= 4)) c3))
+      val () = checkInt "filter tried four tuples" (4, length (!tried))
+      val () = check "retries do not reuse the rejected draws"
+                 (not (chained (List.rev (!tried))))
+
+      val () = check "a value that passes at once is not changed by filter"
+                 (List.all
+                    (fn w => C.root (#1 (C.generate (C.filter (fn _ => true) c3) 100 w))
+                             = C.root (#1 (C.generate c3 100 w))) ws)
+
+      (* ---- label / numTests accounting ------------------------------ *)
+      val () = section "label and test counts"
+      val rTwice =
+        qc (C.forAllP (C.choose (0, 9)) Int.toString
+              (fn _ => C.label "a" (C.label "b" (C.label "a" C.tt))))
+      val () = checkString "a label repeated in one case counts once"
+                 ("+++ OK, passed 100 tests.\n  100% a\n  100% b\n", C.report rTwice)
+      val alwaysFalse = C.forAll C.bool Bool.toString (fn _ => false)
+      val () = check "negative numTests raises Domain"
+                 ((ignore (C.check { seed = 0w1, numTests = ~5 } alwaysFalse); false)
+                  handle Domain => true)
+      val () = checkInt "zero numTests runs nothing"
+                 (0, testsOf (C.check { seed = 0w1, numTests = 0 } alwaysFalse))
+
       (* ---- report -------------------------------------------------- *)
       val () = section "report"
       val () = check "report of Passed mentions 'passed'"
