@@ -26,3 +26,34 @@ sml-check :: worked example
   44% lower half
 
 ------------------------------------------------------------
+4. A recursive generator, and a failure to replay
+  claim: eval (simplify e) = eval e
+
+*** Failed! Falsifiable (after 9 tests and 4 shrinks):
+  counterexample: Neg (Neg (Lit 1))
+  left:  ~1
+  right: 1
+  seed: 853C49E6748FEA9B
+  replay: recheck {caseSeed = 0wx5261ABC3A00835F4, size = 9}
+
+  the same case, run alone with recheck:
+
+*** Failed! Falsifiable (after 1 tests and 4 shrinks):
+  counterexample: Neg (Neg (Lit 1))
+  left:  ~1
+  right: 1
+  seed: 5261ABC3A00835F4
+  replay: recheck {caseSeed = 0wx5261ABC3A00835F4, size = 9}
+
+------------------------------------------------------------
+5. Discards, a coverage requirement and a table
+  claim: (n div d) * d + n mod d = n, for d <> 0
+
++++ OK, passed 100 tests; 7 discarded.
+  43.0% divisor above 5 (required 30.0%)
+  sign of n mod d (100 values):
+    37.0% positive
+    35.0% zero
+    28.0% negative
+
+------------------------------------------------------------
