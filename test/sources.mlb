@@ -4,5 +4,6 @@ $(SML_LIB)/basis/basis.mlb
 
 harness.sml
 check_test.sml
+check_more_test.sml
 entry.sml
 main.sml
